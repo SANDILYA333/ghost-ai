@@ -1,26 +1,15 @@
-"use client";
+import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
 
-import { useState } from "react";
-
-import { EditorNavbar } from "@/components/editor/editor-navbar";
-import { ProjectSidebar } from "@/components/editor/project-sidebar";
-
-export default function Home() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  return (
-    <div className="relative flex flex-1 flex-col">
-      <EditorNavbar
-        sidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((open) => !open)}
-      />
-      <main className="flex flex-1 items-center justify-center">
-        <h1 className="text-2xl font-semibold text-foreground">ghost AI</h1>
-      </main>
-      <ProjectSidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-      />
-    </div>
-  );
+/**
+ * Root redirect — sends authenticated users into the editor, everyone
+ * else to the sign-in page. The proxy already gates every protected
+ * route, so this is purely a routing decision at the root.
+ */
+export default async function Home() {
+  const { userId } = await auth();
+  if (userId) {
+    redirect("/editor");
+  }
+  redirect("/sign-in");
 }
